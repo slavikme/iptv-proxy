@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Runtime / private data — channel URLs, share tokens, history, local config
+data/
+
+# Secrets & local env (never commit real tokens)
+.env
+.env.local
+.env.*.local
+
+# Provider playlists (URLs often embed credentials)
+playlist.m3u8
+*.m3u
+*.m3u8
+# Allow committed fake samples only
+!examples/
+!examples/**
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Accidental local media dumps (MPEG-TS probes, not TypeScript sources)
+/*.ts
+/data/**/*.ts

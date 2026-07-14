@@ -1,0 +1,34 @@
+{
+  "name": "iptv-proxy",
+  "version": "1.0.0",
+  "description": "Cross-platform IPTV HLS proxy with shareable links, access control, and CLI management",
+  "type": "module",
+  "bin": {
+    "iptv-proxy": "./bin/iptv-proxy.js"
+  },
+  "scripts": {
+    "start": "node bin/iptv-proxy.js serve",
+    "cli": "node bin/iptv-proxy.js",
+    "docker:build": "docker build -t iptv-proxy .",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f iptv-proxy"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "iptv",
+    "hls",
+    "m3u8",
+    "proxy",
+    "streaming"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^13.1.0",
+    "chalk": "^5.4.1",
+    "cli-table3": "^0.6.5",
+    "ms": "^2.1.3"
+  }
+}

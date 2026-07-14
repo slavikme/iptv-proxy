@@ -1,0 +1,16 @@
+node_modules
+data
+.git
+.gitignore
+*.md
+.env
+.env.*
+!.env.example
+Dockerfile*
+docker-compose*.yml
+**/.DS_Store
+**/Thumbs.db
+*.log
+playlist.m3u8
+*.m3u
+*.m3u8

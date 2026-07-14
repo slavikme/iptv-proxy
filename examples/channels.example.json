@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "asciiSlugsMigrated": true,
+  "channels": [
+    {
+      "id": "ch_example00000001",
+      "url": "http://example.com/demo/channel1/index.m3u8",
+      "name": "Example Channel HD",
+      "slug": "example-channel-hd",
+      "group": "Demo",
+      "logo": "",
+      "tvgId": "",
+      "status": "active",
+      "source": "example",
+      "sourceName": "sample-playlist.m3u8",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "deletedAt": null
+    }
+  ],
+  "imports": []
+}

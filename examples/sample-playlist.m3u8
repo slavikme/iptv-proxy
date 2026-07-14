@@ -1,0 +1,7 @@
+#EXTM3U
+# Example only — fake URLs, safe to commit. Import with:
+#   iptv-proxy import examples/sample-playlist.m3u8
+#EXTINF:-1 group-title="Demo",Example Channel HD
+http://example.com/demo/channel1/index.m3u8
+#EXTINF:-1 group-title="Demo",Example Channel SD
+http://example.com/demo/channel2/index.m3u8

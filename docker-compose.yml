@@ -1,0 +1,49 @@
+services:
+  iptv-proxy:
+    build: .
+    image: iptv-proxy:latest
+    container_name: iptv-proxy
+    restart: unless-stopped
+    ports:
+      # host:container — change left side (or HOST_PORT) to expose a different port
+      - "${HOST_PORT:-8787}:${IPTV_PORT:-8787}"
+    environment:
+      IPTV_HOST: ${IPTV_HOST:-0.0.0.0}
+      IPTV_PORT: ${IPTV_PORT:-8787}
+      # Required for remote/LAN clients so rewritten segment URLs are reachable
+      IPTV_PUBLIC_URL: ${IPTV_PUBLIC_URL:-}
+      # Optional path to seed empty catalog once (file not required; use Telegram/CLI import)
+      IPTV_PLAYLIST: ${IPTV_PLAYLIST:-}
+      IPTV_DATA_DIR: ${IPTV_DATA_DIR:-/data}
+      IPTV_USER_AGENT: ${IPTV_USER_AGENT:-}
+      IPTV_FETCH_TIMEOUT_MS: ${IPTV_FETCH_TIMEOUT_MS:-20000}
+      IPTV_SEGMENT_TIMEOUT_MS: ${IPTV_SEGMENT_TIMEOUT_MS:-90000}
+      IPTV_MAX_BODY_REWRITE_BYTES: ${IPTV_MAX_BODY_REWRITE_BYTES:-8388608}
+      IPTV_SESSION_IDLE_MS: ${IPTV_SESSION_IDLE_MS:-30000}
+      # Shared origin: one upstream connection per channel, fan-out to all clients
+      IPTV_PLAYLIST_CACHE_MS: ${IPTV_PLAYLIST_CACHE_MS:-1500}
+      IPTV_SEGMENT_CACHE_MS: ${IPTV_SEGMENT_CACHE_MS:-60000}
+      IPTV_ORIGIN_MAX_CACHE_MB: ${IPTV_ORIGIN_MAX_CACHE_MB:-80}
+      IPTV_ORIGIN_MAX_CACHE_ENTRIES: ${IPTV_ORIGIN_MAX_CACHE_ENTRIES:-48}
+      IPTV_ORIGIN_CHANNEL_IDLE_MS: ${IPTV_ORIGIN_CHANNEL_IDLE_MS:-120000}
+      # Protects /health and /api/* (stream /v/* stays public). Empty = localhost-only admin.
+      IPTV_ADMIN_SECRET: ${IPTV_ADMIN_SECRET:-}
+      # Telegram bot control (full CLI via chat)
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_ALLOWED_IDS: ${TELEGRAM_ALLOWED_IDS:-}
+      TELEGRAM_NOTIFY_ON_START: ${TELEGRAM_NOTIFY_ON_START:-true}
+    volumes:
+      # Persistent catalog (channels.json), share links, history — keep private
+      - ${DATA_DIR:-./data}:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:'+(process.env.IPTV_PORT||8787)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
