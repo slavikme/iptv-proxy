@@ -1,6 +1,6 @@
 {
   "name": "iptv-proxy",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Cross-platform IPTV HLS proxy with shareable links, access control, and CLI management",
   "type": "module",
   "bin": {
