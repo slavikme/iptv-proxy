@@ -12,31 +12,33 @@ FROM base AS runtime
 ENV NODE_ENV=production \
     IPTV_HOST=0.0.0.0 \
     IPTV_PORT=8787 \
-    IPTV_PLAYLIST=/playlist/playlist.m3u8 \
-    IPTV_DATA_DIR=/data
+    IPTV_DATA_DIR=/data \
+    PUID=1000 \
+    PGID=1000
 
-# Non-root user
-RUN addgroup -S iptv && adduser -S iptv -G iptv \
-  && mkdir -p /data /playlist \
-  && chown -R iptv:iptv /data /playlist /app
+# su-exec: drop from root to PUID:PGID at runtime
+RUN apk add --no-cache su-exec \
+  && mkdir -p /data
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json ./
 COPY bin ./bin
 COPY src ./src
+COPY examples ./examples
 COPY docker/entrypoint.sh /entrypoint.sh
 
-# Install CLI on PATH so `docker compose exec iptv-proxy iptv-proxy …` works
-# (docker exec does not re-run ENTRYPOINT)
+# App is world-readable so any PUID can run it; /data is chowned at start.
+# CLI on PATH so `docker compose exec iptv-proxy iptv-proxy …` works
 RUN chmod +x /entrypoint.sh \
   && ln -sf /entrypoint.sh /usr/local/bin/iptv-proxy \
-  && chown -R iptv:iptv /app
+  && chmod -R a+rX /app
 
-USER iptv
+# Start as root so entrypoint can chown volumes and su-exec to PUID:PGID
+USER root
 
 EXPOSE 8787
 
-VOLUME ["/data", "/playlist"]
+VOLUME ["/data"]
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.IPTV_PORT||8787)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

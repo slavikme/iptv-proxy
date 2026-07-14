@@ -11,6 +11,8 @@ docker-compose*.yml
 **/.DS_Store
 **/Thumbs.db
 *.log
+# Provider / local playlists — keep examples for in-image import demos
 playlist.m3u8
 *.m3u
 *.m3u8
+!examples/**

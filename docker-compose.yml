@@ -1,39 +1,34 @@
 services:
   iptv-proxy:
+    # Published: https://hub.docker.com/r/slavikme/iptv-proxy
+    # Override: DOCKER_IMAGE=myuser/iptv-proxy:tag
+    image: ${DOCKER_IMAGE:-slavikme/iptv-proxy:latest}
+    # Optional local rebuild: docker compose up -d --build
     build: .
-    image: iptv-proxy:latest
     container_name: iptv-proxy
     restart: unless-stopped
+    pull_policy: ${PULL_POLICY:-missing}
+    # Loads optional advanced knobs from .env; explicit `environment` wins below
+    env_file:
+      - path: .env
+        required: false
     ports:
       # host:container — change left side (or HOST_PORT) to expose a different port
       - "${HOST_PORT:-8787}:${IPTV_PORT:-8787}"
     environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
       IPTV_HOST: ${IPTV_HOST:-0.0.0.0}
       IPTV_PORT: ${IPTV_PORT:-8787}
-      # Required for remote/LAN clients so rewritten segment URLs are reachable
       IPTV_PUBLIC_URL: ${IPTV_PUBLIC_URL:-}
-      # Optional path to seed empty catalog once (file not required; use Telegram/CLI import)
-      IPTV_PLAYLIST: ${IPTV_PLAYLIST:-}
-      IPTV_DATA_DIR: ${IPTV_DATA_DIR:-/data}
-      IPTV_USER_AGENT: ${IPTV_USER_AGENT:-}
-      IPTV_FETCH_TIMEOUT_MS: ${IPTV_FETCH_TIMEOUT_MS:-20000}
-      IPTV_SEGMENT_TIMEOUT_MS: ${IPTV_SEGMENT_TIMEOUT_MS:-90000}
-      IPTV_MAX_BODY_REWRITE_BYTES: ${IPTV_MAX_BODY_REWRITE_BYTES:-8388608}
-      IPTV_SESSION_IDLE_MS: ${IPTV_SESSION_IDLE_MS:-30000}
-      # Shared origin: one upstream connection per channel, fan-out to all clients
-      IPTV_PLAYLIST_CACHE_MS: ${IPTV_PLAYLIST_CACHE_MS:-1500}
-      IPTV_SEGMENT_CACHE_MS: ${IPTV_SEGMENT_CACHE_MS:-60000}
-      IPTV_ORIGIN_MAX_CACHE_MB: ${IPTV_ORIGIN_MAX_CACHE_MB:-80}
-      IPTV_ORIGIN_MAX_CACHE_ENTRIES: ${IPTV_ORIGIN_MAX_CACHE_ENTRIES:-48}
-      IPTV_ORIGIN_CHANNEL_IDLE_MS: ${IPTV_ORIGIN_CHANNEL_IDLE_MS:-120000}
-      # Protects /health and /api/* (stream /v/* stays public). Empty = localhost-only admin.
+      # Always the in-container path (host path is the volume left side / DATA_DIR)
+      IPTV_DATA_DIR: /data
       IPTV_ADMIN_SECRET: ${IPTV_ADMIN_SECRET:-}
-      # Telegram bot control (full CLI via chat)
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_ALLOWED_IDS: ${TELEGRAM_ALLOWED_IDS:-}
       TELEGRAM_NOTIFY_ON_START: ${TELEGRAM_NOTIFY_ON_START:-true}
     volumes:
-      # Persistent catalog (channels.json), share links, history — keep private
+      # Host path → container /data (catalog, links, history)
       - ${DATA_DIR:-./data}:/data
     healthcheck:
       test:

@@ -126,11 +126,11 @@ function loadDotEnvFile(filePath) {
       val = val.slice(1, -1);
     }
     if (!key || process.env[key] !== undefined) continue;
-    // Host CLI: ignore docker volume paths from compose .env
+    // Host CLI: ignore docker-only absolute paths from a shared compose .env
     if (
       !inDocker &&
       /^(IPTV_DATA_DIR|DATA_DIR|IPTV_PLAYLIST|PLAYLIST_PATH)$/.test(key) &&
-      (val === '/data' || val.startsWith('/data/') || val.startsWith('/playlist'))
+      (val === '/data' || val.startsWith('/data/'))
     ) {
       continue;
     }

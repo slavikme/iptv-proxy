@@ -9,10 +9,12 @@
   "scripts": {
     "start": "node bin/iptv-proxy.js serve",
     "cli": "node bin/iptv-proxy.js",
-    "docker:build": "docker build -t iptv-proxy .",
-    "docker:up": "docker compose up -d --build",
+    "docker:build": "docker build -t slavikme/iptv-proxy:latest .",
+    "docker:up": "docker compose up -d",
+    "docker:up:build": "docker compose up -d --build",
     "docker:down": "docker compose down",
-    "docker:logs": "docker compose logs -f iptv-proxy"
+    "docker:logs": "docker compose logs -f iptv-proxy",
+    "docker:publish": "sh scripts/docker-publish.sh"
   },
   "engines": {
     "node": ">=18"
